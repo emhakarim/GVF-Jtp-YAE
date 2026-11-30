@@ -569,7 +569,7 @@ class DashboardWindow(QMainWindow):
         )
         exp_row.addWidget(self.btn_exp_minus)
 
-        self.lbl_exposure_val = QLabel("0")
+        self.lbl_exposure_val = QLabel("-3")
         self.lbl_exposure_val.setAlignment(Qt.AlignCenter)
         self.lbl_exposure_val.setFixedWidth(32)
         self.lbl_exposure_val.setStyleSheet(

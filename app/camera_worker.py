@@ -88,6 +88,9 @@ class CameraWorker(QThread):
         # Pre-allocate kanvas statis sintetis sekali saja di memori
         self._init_static_mock_canvas()
 
+        # Default kecerahan relatif -3 (sedikit digelapkan via LUT; shutter hardware tetap -7 @120 FPS)
+        self.set_exposure(-3)
+
     def _init_static_mock_canvas(self):
         """Membuat template kanvas statis sekali saja untuk efisiensi RAM & CPU."""
         h, w = self.height, self.width
