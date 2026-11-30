@@ -95,8 +95,11 @@ class GalileoControllerApp:
         self.window.btn_drop_both.clicked.connect(self._execute_bucket_drop)
         self.window.btn_reset.clicked.connect(self._execute_reset)
 
-        # 6. UI Slider & Slow-Mo Step Buttons
-        self.window.slider_thresh.valueChanged.connect(self._on_thresh_slider_changed)
+        # 6. UI ROI (+/-), Kecerahan (+/-) & Slow-Mo Step Buttons
+        self.window.btn_thresh_minus.clicked.connect(lambda: self._step_threshold(-0.2))
+        self.window.btn_thresh_plus.clicked.connect(lambda: self._step_threshold(0.2))
+        self.window.btn_roi_minus.clicked.connect(lambda: self._step_roi_height(-0.04))
+        self.window.btn_roi_plus.clicked.connect(lambda: self._step_roi_height(0.04))
         self.window.replay_slider.valueChanged.connect(self._on_replay_scrubber_changed)
         self.window.btn_step_prev.clicked.connect(self._step_prev_replay)
         self.window.btn_step_next.clicked.connect(self._step_next_replay)
@@ -405,10 +408,21 @@ class GalileoControllerApp:
         self.window.lbl_frame_time.setText("LIVE")
         self.window.append_log("[VIEW] Menampilkan kembali Live Camera Stream.")
 
-    def _on_thresh_slider_changed(self, val: int):
-        thresh_pct = float(val) / 10.0  # Range 1 s/d 100 menjadi 0.1% s/d 10.0%
-        self.detector.set_threshold(thresh_pct)
-        self.window.lbl_thresh_val.setText(f"{thresh_pct:.1f} %")
+    def _step_threshold(self, delta: float):
+        new_th = round(max(0.2, min(10.0, self.detector.motion_threshold + delta)), 1)
+        if new_th != self.detector.motion_threshold:
+            self.detector.set_threshold(new_th)
+            self.window.lbl_thresh_val.setText(f"{new_th:.1f}%")
+            self.window.append_log(f"[ROI] Sensitivitas deteksi diatur ke: {new_th:.1f}%")
+
+    def _step_roi_height(self, delta: float):
+        rx, _, rw, rh = self.detector.roi_normalized
+        new_h = round(max(0.20, min(0.76, rh + delta)), 2)
+        if new_h != rh:
+            new_y = round(max(0.05, 0.98 - new_h), 2)
+            self.detector.set_roi(rx, new_y, rw, new_h)
+            self.window.lbl_roi_height_val.setText(f"{int(round(new_h * 100))}%")
+            self.window.append_log(f"[ROI] Luas atas ROI diatur ke: {int(round(new_h * 100))}% (y={new_y:.2f})")
 
     def _step_exposure(self, delta: int):
         new_val = max(-5, min(5, self.camera.exposure_val + delta))

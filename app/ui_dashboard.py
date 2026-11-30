@@ -488,12 +488,12 @@ class DashboardWindow(QMainWindow):
         self.video_label.setMinimumSize(480, 320)
         left_layout.addWidget(self.video_label, stretch=1)
 
-        # Compact Dock Bawah Slim (Tinggi Terkunci 72px, Zero Text-Overlap)
+        # Compact Dock Bawah (Tinggi 96px agar 3 baris kontrol +/- muat tanpa terpotong)
         dock = QFrame()
         dock.setObjectName("dockBottom")
-        dock.setFixedHeight(72)
+        dock.setFixedHeight(96)
         dock_layout = QHBoxLayout(dock)
-        dock_layout.setContentsMargins(12, 4, 12, 4)
+        dock_layout.setContentsMargins(12, 6, 12, 6)
         dock_layout.setSpacing(14)
 
         # Kolom Slow-Mo
@@ -536,53 +536,96 @@ class DashboardWindow(QMainWindow):
         d_dock.setStyleSheet("color: #cbd5e1;")
         dock_layout.addWidget(d_dock)
 
-        # Kolom Sensitivitas ROI Slim (Tanpa Subtitle Bertumpuk)
+        # Kolom Kontrol ROI & Kecerahan (Tombol +/- Ramah Touchscreen)
         roi_box = QVBoxLayout()
-        roi_box.setSpacing(3)
-        roi_top = QHBoxLayout()
-        l_roi = QLabel("SENSITIVITAS DETEKSI ROI")
-        l_roi.setStyleSheet("font-size: 11px; font-weight: 800; color: #334155;")
-        self.lbl_thresh_val = QLabel("0.4 %")
-        self.lbl_thresh_val.setStyleSheet("font-size: 11px; font-weight: 700; color: #ea580c; font-family: monospace;")
-        roi_top.addWidget(l_roi)
-        roi_top.addStretch()
-        roi_top.addWidget(self.lbl_thresh_val)
-        roi_box.addLayout(roi_top)
+        roi_box.setSpacing(4)
+        step_btn_style = (
+            "font-size: 13px; font-weight: 900; padding: 0px; border-radius: 4px; "
+            "background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;"
+        )
+        val_lbl_style = (
+            "font-size: 11px; font-weight: 800; font-family: monospace; "
+            "border-radius: 4px; padding: 1px 4px;"
+        )
 
-        self.slider_thresh = QSlider(Qt.Horizontal)
-        self.slider_thresh.setRange(1, 100) # 0.1% s/d 10.0%
-        self.slider_thresh.setValue(4)      # Default 0.4%
-        roi_box.addWidget(self.slider_thresh)
+        # Baris 1: Sensitivitas Deteksi ROI (TH %)
+        thresh_row = QHBoxLayout()
+        thresh_row.setSpacing(6)
+        l_roi = QLabel("🎯 Sensitivitas ROI:")
+        l_roi.setStyleSheet("font-size: 11px; font-weight: 700; color: #334155;")
+        thresh_row.addWidget(l_roi)
+        thresh_row.addStretch()
 
+        self.btn_thresh_minus = QPushButton("−")
+        self.btn_thresh_minus.setFixedSize(28, 22)
+        self.btn_thresh_minus.setToolTip("Lebih Sensitif (Turunkan Ambang Batas)")
+        self.btn_thresh_minus.setStyleSheet(step_btn_style)
+        thresh_row.addWidget(self.btn_thresh_minus)
+
+        self.lbl_thresh_val = QLabel("0.8%")
+        self.lbl_thresh_val.setAlignment(Qt.AlignCenter)
+        self.lbl_thresh_val.setFixedWidth(44)
+        self.lbl_thresh_val.setStyleSheet(val_lbl_style + " color: #ea580c; background-color: #fff7ed; border: 1px solid #fed7aa;")
+        thresh_row.addWidget(self.lbl_thresh_val)
+
+        self.btn_thresh_plus = QPushButton("+")
+        self.btn_thresh_plus.setFixedSize(28, 22)
+        self.btn_thresh_plus.setToolTip("Kurangi False Trigger (Naikkan Ambang Batas)")
+        self.btn_thresh_plus.setStyleSheet(step_btn_style)
+        thresh_row.addWidget(self.btn_thresh_plus)
+        roi_box.addLayout(thresh_row)
+
+        # Baris 2: Luas Atas Kotak ROI (% Tinggi dari Bawah)
+        roi_size_row = QHBoxLayout()
+        roi_size_row.setSpacing(6)
+        l_roi_h = QLabel("📐 Luas Atas ROI:")
+        l_roi_h.setStyleSheet("font-size: 11px; font-weight: 700; color: #334155;")
+        roi_size_row.addWidget(l_roi_h)
+        roi_size_row.addStretch()
+
+        self.btn_roi_minus = QPushButton("−")
+        self.btn_roi_minus.setFixedSize(28, 22)
+        self.btn_roi_minus.setToolTip("Perkecil Kotak ROI ke Bawah")
+        self.btn_roi_minus.setStyleSheet(step_btn_style)
+        roi_size_row.addWidget(self.btn_roi_minus)
+
+        self.lbl_roi_height_val = QLabel("42%")
+        self.lbl_roi_height_val.setAlignment(Qt.AlignCenter)
+        self.lbl_roi_height_val.setFixedWidth(44)
+        self.lbl_roi_height_val.setStyleSheet(val_lbl_style + " color: #15803d; background-color: #f0fdf4; border: 1px solid #bbf7d0;")
+        roi_size_row.addWidget(self.lbl_roi_height_val)
+
+        self.btn_roi_plus = QPushButton("+")
+        self.btn_roi_plus.setFixedSize(28, 22)
+        self.btn_roi_plus.setToolTip("Perlebar Kotak ROI ke Atas")
+        self.btn_roi_plus.setStyleSheet(step_btn_style)
+        roi_size_row.addWidget(self.btn_roi_plus)
+        roi_box.addLayout(roi_size_row)
+
+        # Baris 3: Kecerahan Kamera (-5 .. +5)
         exp_row = QHBoxLayout()
         exp_row.setSpacing(6)
-        lbl_exp = QLabel("☀ Kecerahan (-5 .. +5):")
+        lbl_exp = QLabel("☀ Kecerahan (-5..+5):")
         lbl_exp.setStyleSheet("font-size: 11px; font-weight: 700; color: #475569;")
         exp_row.addWidget(lbl_exp)
         exp_row.addStretch()
 
         self.btn_exp_minus = QPushButton("−")
         self.btn_exp_minus.setFixedSize(28, 22)
-        self.btn_exp_minus.setToolTip("Gelapkan / Percepat Shutter (Kurangi Exposure)")
-        self.btn_exp_minus.setStyleSheet(
-            "font-size: 13px; font-weight: 900; padding: 0px; border-radius: 4px; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;"
-        )
+        self.btn_exp_minus.setToolTip("Gelapkan / Kurangi Kecerahan")
+        self.btn_exp_minus.setStyleSheet(step_btn_style)
         exp_row.addWidget(self.btn_exp_minus)
 
         self.lbl_exposure_val = QLabel("-3")
         self.lbl_exposure_val.setAlignment(Qt.AlignCenter)
-        self.lbl_exposure_val.setFixedWidth(32)
-        self.lbl_exposure_val.setStyleSheet(
-            "font-size: 11px; font-weight: 800; color: #0284c7; font-family: monospace; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px; padding: 1px 4px;"
-        )
+        self.lbl_exposure_val.setFixedWidth(44)
+        self.lbl_exposure_val.setStyleSheet(val_lbl_style + " color: #0284c7; background-color: #f0f9ff; border: 1px solid #bae6fd;")
         exp_row.addWidget(self.lbl_exposure_val)
 
         self.btn_exp_plus = QPushButton("+")
         self.btn_exp_plus.setFixedSize(28, 22)
-        self.btn_exp_plus.setToolTip("Terangkan Kamera (Tambah Exposure)")
-        self.btn_exp_plus.setStyleSheet(
-            "font-size: 13px; font-weight: 900; padding: 0px; border-radius: 4px; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;"
-        )
+        self.btn_exp_plus.setToolTip("Terangkan / Tambah Kecerahan")
+        self.btn_exp_plus.setStyleSheet(step_btn_style)
         exp_row.addWidget(self.btn_exp_plus)
 
         roi_box.addLayout(exp_row)

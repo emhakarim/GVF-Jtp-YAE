@@ -20,12 +20,12 @@ class SceneDetector(QObject):
         self.buffer_size = buffer_size
         self.frame_buffer = deque(maxlen=buffer_size)
         
-        # ROI difokuskan ke pita bawah: area bucket penadah tempat bola menumpuk (bebas pantulan dinding kaca)
+        # ROI difokuskan ke seluruh bundaran bucket penadah bola (bebas pantulan dinding kaca atas)
         # Format: (x_start_ratio, y_start_ratio, width_ratio, height_ratio)
-        self.roi_normalized = (0.03, 0.70, 0.94, 0.28)
+        self.roi_normalized = (0.03, 0.56, 0.94, 0.42)
         
         # Ambang batas sensitivitas deteksi (persentase piksel berubah)
-        self.motion_threshold = 0.4  # Default 0.4% (sensitif terhadap bola besi ~113 px)
+        self.motion_threshold = 0.8  # Default 0.8% (~96 px min blob, ideal untuk bola baja 12-16 px)
         
         # Band-Pass Filter Ukuran Target Fisik (Piksel)
         self.min_blob_area = 6.0     # Sensitif hingga bola sangat kecil dari kejauhan (~3 px diameter)
