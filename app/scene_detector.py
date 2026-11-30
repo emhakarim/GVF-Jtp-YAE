@@ -20,9 +20,9 @@ class SceneDetector(QObject):
         self.buffer_size = buffer_size
         self.frame_buffer = deque(maxlen=buffer_size)
         
-        # Parameter ROI (Region of Interest) - Fokus ke piringan dasar tabung (hindari glare dinding kaca atas)
+        # ROI difokuskan ke pita bawah: area bucket penadah tempat bola menumpuk (bebas pantulan dinding kaca)
         # Format: (x_start_ratio, y_start_ratio, width_ratio, height_ratio)
-        self.roi_normalized = (0.04, 0.48, 0.92, 0.50)
+        self.roi_normalized = (0.03, 0.70, 0.94, 0.28)
         
         # Ambang batas sensitivitas deteksi (persentase piksel berubah)
         self.motion_threshold = 0.4  # Default 0.4% (sensitif terhadap bola besi ~113 px)
