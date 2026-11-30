@@ -435,6 +435,11 @@ class DashboardWindow(QMainWindow):
         self.btn_toggle_camera.setToolTip("Aktifkan atau matikan stream kamera (Mode Pendingin)")
         tb_l.addWidget(self.btn_toggle_camera)
 
+        self.btn_flip_camera = QPushButton("🔃 Putar 180°")
+        self.btn_flip_camera.setObjectName("btnFlipCamera")
+        self.btn_flip_camera.setToolTip("Putar gambar kamera 180° jika kamera dipasang terbalik")
+        tb_l.addWidget(self.btn_flip_camera)
+
         d_tb = QFrame()
         d_tb.setFrameShape(QFrame.VLine)
         d_tb.setStyleSheet("color: #cbd5e1; max-height: 18px;")
@@ -752,6 +757,17 @@ class DashboardWindow(QMainWindow):
             self.fps_badge.setStyleSheet(
                 "background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; font-weight: 800; font-size: 10px; padding: 4px 10px; border-radius: 14px; font-family: monospace;"
             )
+
+    def set_camera_flip_ui(self, is_flipped: bool):
+        """Memperbarui tampilan tombol rotasi 180 derajat kamera."""
+        if is_flipped:
+            self.btn_flip_camera.setText("🔃 180°: ON")
+            self.btn_flip_camera.setStyleSheet(
+                "background-color: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; font-weight: 700; padding: 3px 10px;"
+            )
+        else:
+            self.btn_flip_camera.setText("🔃 Putar 180°")
+            self.btn_flip_camera.setStyleSheet("")
 
     def append_log(self, text: str):
         self.log_console.append(text)

@@ -68,6 +68,7 @@ class CameraWorker(QThread):
         self.running = False
         self.is_mock = (camera_index < 0)
         self.is_sleeping = start_sleeping
+        self.flip_180 = False
         self.frame_count = 0
         self.cap = None
         self._switch_requested = False
@@ -107,6 +108,13 @@ class CameraWorker(QThread):
 
     def set_detector(self, detector):
         self.detector = detector
+
+    def set_flip_180(self, enabled: bool):
+        """Mengatur rotasi kamera 180 derajat (untuk pemasangan kamera terbalik)."""
+        self.flip_180 = bool(enabled)
+        if self.detector is not None:
+            self.detector.prev_gray_roi = None
+            self.detector.ref_gray_roi = None
 
     def _release_camera(self):
         """Melepas handle UVC kamera secara aman agar sensor & IC bridge masuk idle/cooling."""
@@ -313,6 +321,9 @@ class CameraWorker(QThread):
                     continue
             else:
                 raw_frame = self._render_synthetic_frame()
+
+            if self.flip_180:
+                raw_frame = cv2.flip(raw_frame, -1)
 
             t_now = time.perf_counter()
             self.frame_count += 1

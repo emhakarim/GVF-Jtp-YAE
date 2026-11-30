@@ -80,6 +80,7 @@ class GalileoControllerApp:
         # 4. Camera Switch & Power Actions
         self.window.btn_refresh_cameras.clicked.connect(self._populate_cameras)
         self.window.btn_toggle_camera.clicked.connect(self._toggle_camera_power)
+        self.window.btn_flip_camera.clicked.connect(self._toggle_camera_flip)
         self.window.combo_cameras.currentIndexChanged.connect(self._apply_camera_selection)
 
         # 5. UI Button Actions
@@ -137,6 +138,13 @@ class GalileoControllerApp:
             self.camera_idle_timer.stop()
             self._pending_drop_after_wake = False
             self.camera.put_to_sleep()
+
+    def _toggle_camera_flip(self):
+        new_state = not self.camera.flip_180
+        self.camera.set_flip_180(new_state)
+        self.window.set_camera_flip_ui(new_state)
+        state_str = "Putar 180° (Terbalik) AKTIF" if new_state else "Normal (0°)"
+        self.window.append_log(f"[CAMERA] Orientasi frame diubah ke: {state_str}.")
 
     def _wake_camera_and_reset_timer(self, reason: str = ""):
         self.camera_idle_timer.start(self.CAMERA_IDLE_TIMEOUT_MS)
