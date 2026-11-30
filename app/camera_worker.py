@@ -158,18 +158,6 @@ class CameraWorker(QThread):
         else:
             self._new_camera_index = new_index
             self._switch_requested = True
-            # Handle permintaan update exposure secara live
-            if self._exposure_update_requested:
-                self._exposure_update_requested = False
-                if not self.is_mock and self.cap and self.cap.isOpened():
-                    try:
-                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
-                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
-                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
-                        self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
-                    except Exception:
-                        pass
-
             if self.is_sleeping:
                 self._sleep_requested = False
                 self._wake_requested = True
@@ -199,7 +187,7 @@ class CameraWorker(QThread):
                 self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
                 self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
                 self.cap.set(cv2.CAP_PROP_FPS, 120)
-                self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
+                self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
                 self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
                 self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
                 self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
@@ -232,7 +220,7 @@ class CameraWorker(QThread):
                     self.cap.set(cv2.CAP_PROP_FOURCC, mjpg_fourcc)
                     self.cap.set(cv2.CAP_PROP_FPS, fps_candidate)
                     if fps_candidate >= 100:
-                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
+                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
                         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
                         self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
                         self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
@@ -328,15 +316,12 @@ class CameraWorker(QThread):
                 self.power_state_changed.emit(True)
                 self.camera_ready.emit()
 
-            # Handle permintaan update exposure secara live
+            # Handle permintaan update exposure secara live (tanpa me-reset auto-exposure)
             if self._exposure_update_requested:
                 self._exposure_update_requested = False
                 if not self.is_mock and self.cap and self.cap.isOpened():
                     try:
-                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
-                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
                         self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
-                        self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
                     except Exception:
                         pass
 

@@ -556,7 +556,7 @@ class DashboardWindow(QMainWindow):
 
         exp_row = QHBoxLayout()
         exp_row.setSpacing(6)
-        lbl_exp = QLabel("☀ Exposure (Kecerahan):")
+        lbl_exp = QLabel("☀ Exp (-11 Gelap .. -6 Terang):")
         lbl_exp.setStyleSheet("font-size: 11px; font-weight: 700; color: #475569;")
         exp_row.addWidget(lbl_exp)
         exp_row.addStretch()
