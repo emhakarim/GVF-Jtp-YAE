@@ -562,7 +562,7 @@ class DashboardWindow(QMainWindow):
         self.btn_thresh_minus.setStyleSheet(step_btn_style)
         thresh_row.addWidget(self.btn_thresh_minus)
 
-        self.lbl_thresh_val = QLabel("0.8%")
+        self.lbl_thresh_val = QLabel("1.4%")
         self.lbl_thresh_val.setAlignment(Qt.AlignCenter)
         self.lbl_thresh_val.setFixedWidth(44)
         self.lbl_thresh_val.setStyleSheet(val_lbl_style + " color: #ea580c; background-color: #fff7ed; border: 1px solid #fed7aa;")
@@ -589,7 +589,7 @@ class DashboardWindow(QMainWindow):
         self.btn_roi_minus.setStyleSheet(step_btn_style)
         roi_size_row.addWidget(self.btn_roi_minus)
 
-        self.lbl_roi_height_val = QLabel("42%")
+        self.lbl_roi_height_val = QLabel("38%")
         self.lbl_roi_height_val.setAlignment(Qt.AlignCenter)
         self.lbl_roi_height_val.setFixedWidth(44)
         self.lbl_roi_height_val.setStyleSheet(val_lbl_style + " color: #15803d; background-color: #f0fdf4; border: 1px solid #bbf7d0;")
@@ -616,7 +616,7 @@ class DashboardWindow(QMainWindow):
         self.btn_exp_minus.setStyleSheet(step_btn_style)
         exp_row.addWidget(self.btn_exp_minus)
 
-        self.lbl_exposure_val = QLabel("-3")
+        self.lbl_exposure_val = QLabel("-1")
         self.lbl_exposure_val.setAlignment(Qt.AlignCenter)
         self.lbl_exposure_val.setFixedWidth(44)
         self.lbl_exposure_val.setStyleSheet(val_lbl_style + " color: #0284c7; background-color: #f0f9ff; border: 1px solid #bae6fd;")
