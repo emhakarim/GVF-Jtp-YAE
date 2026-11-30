@@ -81,7 +81,8 @@ class GalileoControllerApp:
         self.window.btn_refresh_cameras.clicked.connect(self._populate_cameras)
         self.window.btn_toggle_camera.clicked.connect(self._toggle_camera_power)
         self.window.btn_flip_camera.clicked.connect(self._toggle_camera_flip)
-        self.window.slider_exposure.valueChanged.connect(self._on_exposure_slider_changed)
+        self.window.btn_exp_minus.clicked.connect(lambda: self._step_exposure(-1))
+        self.window.btn_exp_plus.clicked.connect(lambda: self._step_exposure(1))
         self.window.combo_cameras.currentIndexChanged.connect(self._apply_camera_selection)
 
         # 5. UI Button Actions
@@ -409,9 +410,12 @@ class GalileoControllerApp:
         self.detector.set_threshold(thresh_pct)
         self.window.lbl_thresh_val.setText(f"{thresh_pct:.1f} %")
 
-    def _on_exposure_slider_changed(self, val: int):
-        self.camera.set_exposure(val)
-        self.window.lbl_exposure_val.setText(f"{val}")
+    def _step_exposure(self, delta: int):
+        new_val = max(-11, min(-3, self.camera.exposure_val + delta))
+        if new_val != self.camera.exposure_val:
+            self.camera.set_exposure(new_val)
+            self.window.lbl_exposure_val.setText(f"{new_val}")
+            self.window.append_log(f"[CAMERA] Exposure diatur ke: {new_val}")
 
     def run(self):
         self.camera.start()

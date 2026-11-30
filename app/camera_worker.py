@@ -68,7 +68,7 @@ class CameraWorker(QThread):
         self.running = False
         self.is_mock = (camera_index < 0)
         self.is_sleeping = start_sleeping
-        self.flip_180 = False
+        self.flip_180 = True
         self.frame_count = 0
         self.cap = None
         self._switch_requested = False

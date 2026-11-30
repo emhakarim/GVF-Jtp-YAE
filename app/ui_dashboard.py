@@ -419,12 +419,12 @@ class DashboardWindow(QMainWindow):
         tb.setFixedHeight(38)
         tb_l = QHBoxLayout(tb)
         tb_l.setContentsMargins(10, 2, 10, 2)
-        tb_l.setSpacing(10)
+        tb_l.setSpacing(6)
 
         # Kamera
         tb_l.addWidget(QLabel("📹 Kamera:"))
         self.combo_cameras = QComboBox()
-        self.combo_cameras.setMinimumWidth(200)
+        self.combo_cameras.setMinimumWidth(165)
         tb_l.addWidget(self.combo_cameras)
 
         self.btn_refresh_cameras = QPushButton("Scan")
@@ -440,21 +440,6 @@ class DashboardWindow(QMainWindow):
         self.btn_flip_camera.setToolTip("Putar gambar kamera 180° jika kamera dipasang terbalik")
         tb_l.addWidget(self.btn_flip_camera)
 
-        lbl_exp_icon = QLabel("☀ Exp:")
-        lbl_exp_icon.setStyleSheet("font-size: 11px; font-weight: 700; color: #475569;")
-        tb_l.addWidget(lbl_exp_icon)
-
-        self.slider_exposure = QSlider(Qt.Horizontal)
-        self.slider_exposure.setRange(-11, -3)
-        self.slider_exposure.setValue(-7)
-        self.slider_exposure.setFixedWidth(75)
-        self.slider_exposure.setToolTip("Atur Exposure/Kecerahan Kamera (-11 Gelap/Cepat s/d -3 Terang)")
-        tb_l.addWidget(self.slider_exposure)
-
-        self.lbl_exposure_val = QLabel("-7")
-        self.lbl_exposure_val.setStyleSheet("font-size: 11px; font-weight: 700; color: #0284c7; font-family: monospace; min-width: 22px;")
-        tb_l.addWidget(self.lbl_exposure_val)
-
         d_tb = QFrame()
         d_tb.setFrameShape(QFrame.VLine)
         d_tb.setStyleSheet("color: #cbd5e1; max-height: 18px;")
@@ -463,7 +448,7 @@ class DashboardWindow(QMainWindow):
         # ESP32
         tb_l.addWidget(QLabel("⚡ ESP32:"))
         self.combo_ports = QComboBox()
-        self.combo_ports.setMinimumWidth(160)
+        self.combo_ports.setMinimumWidth(110)
         tb_l.addWidget(self.combo_ports)
 
         self.btn_connect_serial = QPushButton("Hubungkan")
@@ -485,6 +470,7 @@ class DashboardWindow(QMainWindow):
 
         root_layout.addWidget(tb, 0)
         self.set_camera_power_ui(False)
+        self.set_camera_flip_ui(True)
 
         # 3. SPLITTER AREA UTAMA (KIRI & KANAN)
         splitter = QSplitter(Qt.Horizontal)
@@ -567,6 +553,39 @@ class DashboardWindow(QMainWindow):
         self.slider_thresh.setRange(1, 100) # 0.1% s/d 10.0%
         self.slider_thresh.setValue(4)      # Default 0.4%
         roi_box.addWidget(self.slider_thresh)
+
+        exp_row = QHBoxLayout()
+        exp_row.setSpacing(6)
+        lbl_exp = QLabel("☀ Exposure (Kecerahan):")
+        lbl_exp.setStyleSheet("font-size: 11px; font-weight: 700; color: #475569;")
+        exp_row.addWidget(lbl_exp)
+        exp_row.addStretch()
+
+        self.btn_exp_minus = QPushButton("−")
+        self.btn_exp_minus.setFixedSize(28, 22)
+        self.btn_exp_minus.setToolTip("Gelapkan / Percepat Shutter (Kurangi Exposure)")
+        self.btn_exp_minus.setStyleSheet(
+            "font-size: 13px; font-weight: 900; padding: 0px; border-radius: 4px; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;"
+        )
+        exp_row.addWidget(self.btn_exp_minus)
+
+        self.lbl_exposure_val = QLabel("-7")
+        self.lbl_exposure_val.setAlignment(Qt.AlignCenter)
+        self.lbl_exposure_val.setFixedWidth(32)
+        self.lbl_exposure_val.setStyleSheet(
+            "font-size: 11px; font-weight: 800; color: #0284c7; font-family: monospace; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px; padding: 1px 4px;"
+        )
+        exp_row.addWidget(self.lbl_exposure_val)
+
+        self.btn_exp_plus = QPushButton("+")
+        self.btn_exp_plus.setFixedSize(28, 22)
+        self.btn_exp_plus.setToolTip("Terangkan Kamera (Tambah Exposure)")
+        self.btn_exp_plus.setStyleSheet(
+            "font-size: 13px; font-weight: 900; padding: 0px; border-radius: 4px; background-color: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a;"
+        )
+        exp_row.addWidget(self.btn_exp_plus)
+
+        roi_box.addLayout(exp_row)
 
         dock_layout.addLayout(roi_box, stretch=2)
 
