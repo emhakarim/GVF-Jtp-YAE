@@ -29,7 +29,7 @@ class SceneDetector(QObject):
         
         # Band-Pass Filter Ukuran Target Fisik (Piksel)
         self.min_blob_area = 6.0     # Sensitif hingga bola sangat kecil dari kejauhan (~3 px diameter)
-        self.max_blob_area = 750.0   # Memfilter dan membuang gangguan kaki/tangan/badan operator (>750 px)
+        self.max_blob_area = 2500.0  # Memfilter gangguan besar sambil menerima klaster bola + bulu
         
         # Callbacks langsung untuk backend non-Qt (FastAPI Web Server)
         self.arrival_callback = None
@@ -156,8 +156,11 @@ class SceneDetector(QObject):
                 detected_blob_box = best_target["box"]
 
             # Evaluasi Trigger saat sistem berstatus ARMED:
-            # Threshold slider (0.1% - 10.0%) mengontrol batas pemicu secara ketat; batas atas 35% memfilter guncangan makro
-            is_triggered = (motion_percent >= self.motion_threshold and motion_percent <= 35.0)
+            # Slider sensitivitas (0.1% - 10.0%) menskalakan area blob minimum (min 25 px; default 0.4% -> 48 px)
+            # sehingga bola stainless tunggal (~150-250 px) tetap terdeteksi meski hanya ~0.15% dari total ROI
+            required_blob_px = max(25.0, self.motion_threshold * 120.0)
+            has_valid_target = (max_blob_area >= required_blob_px)
+            is_triggered = (has_valid_target or (motion_percent >= self.motion_threshold)) and (motion_percent <= 35.0)
             elapsed_since_arm = timestamp - self.armed_timestamp
 
             # Evaluasi Trigger dengan Physical Dead-Time Gate (150 ms) agar getaran rilis servo tidak memicu false trigger

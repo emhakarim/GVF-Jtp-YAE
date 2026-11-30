@@ -440,6 +440,21 @@ class DashboardWindow(QMainWindow):
         self.btn_flip_camera.setToolTip("Putar gambar kamera 180° jika kamera dipasang terbalik")
         tb_l.addWidget(self.btn_flip_camera)
 
+        lbl_exp_icon = QLabel("☀ Exp:")
+        lbl_exp_icon.setStyleSheet("font-size: 11px; font-weight: 700; color: #475569;")
+        tb_l.addWidget(lbl_exp_icon)
+
+        self.slider_exposure = QSlider(Qt.Horizontal)
+        self.slider_exposure.setRange(-11, -3)
+        self.slider_exposure.setValue(-7)
+        self.slider_exposure.setFixedWidth(75)
+        self.slider_exposure.setToolTip("Atur Exposure/Kecerahan Kamera (-11 Gelap/Cepat s/d -3 Terang)")
+        tb_l.addWidget(self.slider_exposure)
+
+        self.lbl_exposure_val = QLabel("-7")
+        self.lbl_exposure_val.setStyleSheet("font-size: 11px; font-weight: 700; color: #0284c7; font-family: monospace; min-width: 22px;")
+        tb_l.addWidget(self.lbl_exposure_val)
+
         d_tb = QFrame()
         d_tb.setFrameShape(QFrame.VLine)
         d_tb.setStyleSheet("color: #cbd5e1; max-height: 18px;")

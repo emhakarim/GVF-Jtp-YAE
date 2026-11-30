@@ -75,6 +75,9 @@ class CameraWorker(QThread):
         self._new_camera_index = camera_index
         self._wake_requested = False
         self._sleep_requested = False
+        self.exposure_val = -7
+        self.gain_val = 10
+        self._exposure_update_requested = False
         
         # Variabel simulasi jatuh sintetis (Mock Mode)
         self.sim_dropping = False
@@ -116,6 +119,11 @@ class CameraWorker(QThread):
             self.detector.prev_gray_roi = None
             self.detector.ref_gray_roi = None
 
+    def set_exposure(self, exp_val: int):
+        """Mengatur nilai exposure kamera secara asinkron (-11 sangat gelap/cepat s/d -3 terang)."""
+        self.exposure_val = int(exp_val)
+        self._exposure_update_requested = True
+
     def _release_camera(self):
         """Melepas handle UVC kamera secara aman agar sensor & IC bridge masuk idle/cooling."""
         if self.cap is not None:
@@ -150,6 +158,18 @@ class CameraWorker(QThread):
         else:
             self._new_camera_index = new_index
             self._switch_requested = True
+            # Handle permintaan update exposure secara live
+            if self._exposure_update_requested:
+                self._exposure_update_requested = False
+                if not self.is_mock and self.cap and self.cap.isOpened():
+                    try:
+                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
+                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
+                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
+                        self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
+                    except Exception:
+                        pass
+
             if self.is_sleeping:
                 self._sleep_requested = False
                 self._wake_requested = True
@@ -179,10 +199,10 @@ class CameraWorker(QThread):
                 self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
                 self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
                 self.cap.set(cv2.CAP_PROP_FPS, 120)
-                self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
+                self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
                 self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
-                self.cap.set(cv2.CAP_PROP_EXPOSURE, -7)
-                self.cap.set(cv2.CAP_PROP_GAIN, 80)
+                self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
+                self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
 
                 for _ in range(2):
                     ret, test_frame = self.cap.read()
@@ -212,10 +232,10 @@ class CameraWorker(QThread):
                     self.cap.set(cv2.CAP_PROP_FOURCC, mjpg_fourcc)
                     self.cap.set(cv2.CAP_PROP_FPS, fps_candidate)
                     if fps_candidate >= 100:
-                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
+                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
                         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
-                        self.cap.set(cv2.CAP_PROP_EXPOSURE, -7)
-                        self.cap.set(cv2.CAP_PROP_GAIN, 80)
+                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
+                        self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
 
                     for _ in range(3):
                         ret, test_frame = self.cap.read()
@@ -307,6 +327,18 @@ class CameraWorker(QThread):
                 frame_interval = 1.0 / max(1, self.target_fps)
                 self.power_state_changed.emit(True)
                 self.camera_ready.emit()
+
+            # Handle permintaan update exposure secara live
+            if self._exposure_update_requested:
+                self._exposure_update_requested = False
+                if not self.is_mock and self.cap and self.cap.isOpened():
+                    try:
+                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0)
+                        self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
+                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
+                        self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
+                    except Exception:
+                        pass
 
             if self.is_sleeping:
                 time.sleep(0.05)

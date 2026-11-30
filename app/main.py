@@ -81,6 +81,7 @@ class GalileoControllerApp:
         self.window.btn_refresh_cameras.clicked.connect(self._populate_cameras)
         self.window.btn_toggle_camera.clicked.connect(self._toggle_camera_power)
         self.window.btn_flip_camera.clicked.connect(self._toggle_camera_flip)
+        self.window.slider_exposure.valueChanged.connect(self._on_exposure_slider_changed)
         self.window.combo_cameras.currentIndexChanged.connect(self._apply_camera_selection)
 
         # 5. UI Button Actions
@@ -404,9 +405,13 @@ class GalileoControllerApp:
         self.window.append_log("[VIEW] Menampilkan kembali Live Camera Stream.")
 
     def _on_thresh_slider_changed(self, val: int):
-        thresh_pct = float(val) / 10.0  # Range 1 s/d 30 menjadi 0.1% s/d 3.0%
+        thresh_pct = float(val) / 10.0  # Range 1 s/d 100 menjadi 0.1% s/d 10.0%
         self.detector.set_threshold(thresh_pct)
         self.window.lbl_thresh_val.setText(f"{thresh_pct:.1f} %")
+
+    def _on_exposure_slider_changed(self, val: int):
+        self.camera.set_exposure(val)
+        self.window.lbl_exposure_val.setText(f"{val}")
 
     def run(self):
         self.camera.start()
