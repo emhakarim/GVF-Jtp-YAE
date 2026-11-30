@@ -411,11 +411,12 @@ class GalileoControllerApp:
         self.window.lbl_thresh_val.setText(f"{thresh_pct:.1f} %")
 
     def _step_exposure(self, delta: int):
-        new_val = max(-11, min(-6, self.camera.exposure_val + delta))
+        new_val = max(-5, min(5, self.camera.exposure_val + delta))
         if new_val != self.camera.exposure_val:
             self.camera.set_exposure(new_val)
-            self.window.lbl_exposure_val.setText(f"{new_val}")
-            self.window.append_log(f"[CAMERA] Exposure diatur ke: {new_val} (Rentang aman 120 FPS: -11 Gelap s/d -6 Terang)")
+            sign_str = f"+{new_val}" if new_val > 0 else f"{new_val}"
+            self.window.lbl_exposure_val.setText(sign_str)
+            self.window.append_log(f"[CAMERA] Kecerahan kamera diatur ke: {sign_str} (Skala -5 Gelap s/d +5 Terang)")
 
     def run(self):
         self.camera.start()

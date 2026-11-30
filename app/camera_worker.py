@@ -75,9 +75,10 @@ class CameraWorker(QThread):
         self._new_camera_index = camera_index
         self._wake_requested = False
         self._sleep_requested = False
-        self.exposure_val = -7
+        self.exposure_val = 0       # Level kecerahan relatif (-5 Gelap s/d +5 Terang)
+        self.hw_exposure = -7       # Shutter hardware UVC terkunci di 120 FPS (~7.8 ms)
         self.gain_val = 10
-        self._exposure_update_requested = False
+        self._brightness_lut = None
         
         # Variabel simulasi jatuh sintetis (Mock Mode)
         self.sim_dropping = False
@@ -119,10 +120,25 @@ class CameraWorker(QThread):
             self.detector.prev_gray_roi = None
             self.detector.ref_gray_roi = None
 
-    def set_exposure(self, exp_val: int):
-        """Mengatur nilai exposure kamera secara asinkron (-11 sangat gelap/cepat s/d -3 terang)."""
-        self.exposure_val = int(exp_val)
-        self._exposure_update_requested = True
+    def set_exposure(self, level: int):
+        """Mengatur level kecerahan relatif (-5 Gelap s/d +5 Terang, 0 = Default 120 FPS)."""
+        lvl = max(-5, min(5, int(level)))
+        self.exposure_val = lvl
+        if lvl == 0:
+            self._brightness_lut = None
+        else:
+            x = np.arange(256, dtype=np.float32) / 255.0
+            if lvl < 0:
+                gamma = 1.0 + (-lvl) * 0.16
+                gain = 1.0 - (-lvl) * 0.07
+            else:
+                gamma = 1.0 / (1.0 + lvl * 0.18)
+                gain = 1.0 + lvl * 0.05
+            lut = np.clip((x ** gamma) * 255.0 * gain, 0, 255).astype(np.uint8)
+            self._brightness_lut = lut
+        if self.detector is not None:
+            self.detector.prev_gray_roi = None
+            self.detector.ref_gray_roi = None
 
     def _release_camera(self):
         """Melepas handle UVC kamera secara aman agar sensor & IC bridge masuk idle/cooling."""
@@ -189,7 +205,7 @@ class CameraWorker(QThread):
                 self.cap.set(cv2.CAP_PROP_FPS, 120)
                 self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
                 self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
-                self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
+                self.cap.set(cv2.CAP_PROP_EXPOSURE, self.hw_exposure)
                 self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
 
                 for _ in range(2):
@@ -222,7 +238,7 @@ class CameraWorker(QThread):
                     if fps_candidate >= 100:
                         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
                         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
-                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
+                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.hw_exposure)
                         self.cap.set(cv2.CAP_PROP_GAIN, self.gain_val)
 
                     for _ in range(3):
@@ -316,15 +332,6 @@ class CameraWorker(QThread):
                 self.power_state_changed.emit(True)
                 self.camera_ready.emit()
 
-            # Handle permintaan update exposure secara live (tanpa me-reset auto-exposure)
-            if self._exposure_update_requested:
-                self._exposure_update_requested = False
-                if not self.is_mock and self.cap and self.cap.isOpened():
-                    try:
-                        self.cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure_val)
-                    except Exception:
-                        pass
-
             if self.is_sleeping:
                 time.sleep(0.05)
                 continue
@@ -341,6 +348,10 @@ class CameraWorker(QThread):
 
             if self.flip_180:
                 raw_frame = cv2.flip(raw_frame, -1)
+
+            lut = self._brightness_lut
+            if lut is not None:
+                raw_frame = cv2.LUT(raw_frame, lut)
 
             t_now = time.perf_counter()
             self.frame_count += 1
