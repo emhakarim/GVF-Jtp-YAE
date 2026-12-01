@@ -47,6 +47,10 @@ class GalileoControllerApp:
         self.stopwatch_timer = QTimer(self.window)
         self.stopwatch_timer.timeout.connect(self._update_live_stopwatch)
 
+        # Timer Pemutar Slow-Motion Replay (0.1x kecepatan asli 120 FPS = ~83 ms/frame)
+        self.replay_timer = QTimer(self.window)
+        self.replay_timer.timeout.connect(self._advance_replay_frame)
+
         # Pengelola Pembaruan Sistem (Git Auto-Updater)
         self.updater = AppUpdater(parent_window=self.window, on_clean_teardown=self._clean_teardown)
         self.app.aboutToQuit.connect(self._clean_teardown)
@@ -101,6 +105,7 @@ class GalileoControllerApp:
         self.window.btn_roi_minus.clicked.connect(lambda: self._step_roi_height(-0.04))
         self.window.btn_roi_plus.clicked.connect(lambda: self._step_roi_height(0.04))
         self.window.replay_slider.valueChanged.connect(self._on_replay_scrubber_changed)
+        self.window.btn_play_replay.clicked.connect(self._toggle_replay_playback)
         self.window.btn_step_prev.clicked.connect(self._step_prev_replay)
         self.window.btn_step_next.clicked.connect(self._step_next_replay)
         self.window.btn_live_feed.clicked.connect(self._resume_live_feed)
@@ -262,6 +267,7 @@ class GalileoControllerApp:
 
     def _perform_bucket_drop_now(self):
         """Eksekusi pembukaan bucket & aktifkan stopwatch + detektor 120 FPS."""
+        self._stop_replay_playback()
         self.is_inspecting_replay = False
         self.current_mode = "BOTH"
         self.current_t_trigger = time.perf_counter()
@@ -285,6 +291,7 @@ class GalileoControllerApp:
 
     def _execute_reset(self):
         """Tahap 3: Mereset pintu bucket (Servo 4) & servo penjatuh ke posisi penahan (Standby)."""
+        self._stop_replay_playback()
         self.is_inspecting_replay = False
         self.stopwatch_timer.stop()
         self.detector.reset()
@@ -371,15 +378,17 @@ class GalileoControllerApp:
 
     @Slot(list)
     def _on_replay_ready(self, frames_list: list):
+        self._stop_replay_playback()
         self.replay_frames_cache = frames_list
         total = len(frames_list)
         if total > 0:
             self.window.replay_slider.setEnabled(True)
             self.window.replay_slider.setRange(0, total - 1)
+            self.window.btn_play_replay.setEnabled(True)
             self.window.btn_step_prev.setEnabled(True)
             self.window.btn_step_next.setEnabled(True)
-            self.window.replay_lbl.setText(f"{total} Frame Siap (Geser untuk Replay)")
-            self.window.append_log(f"[SLOW-MO] Buffer instan terisi: {total} frame 100 FPS.")
+            self.window.replay_lbl.setText(f"{total} Frame Siap (Klik Putar / Geser)")
+            self.window.append_log(f"[SLOW-MO] Buffer instan terisi: {total} frame 120 FPS.")
 
     def _on_replay_scrubber_changed(self, idx: int):
         self.is_inspecting_replay = True
@@ -392,6 +401,29 @@ class GalileoControllerApp:
             self.window.lbl_frame_time.setText(f"Δt = {dt_rel_ms:+.1f} ms")
             self.window.replay_lbl.setText(f"Frame {idx + 1} / {len(self.replay_frames_cache)} [REPLAY]")
 
+    def _stop_replay_playback(self):
+        if self.replay_timer.isActive():
+            self.replay_timer.stop()
+        self.window.btn_play_replay.setText("▶ Putar (0.1x)")
+
+    def _toggle_replay_playback(self):
+        if not self.replay_frames_cache:
+            return
+        if self.replay_timer.isActive():
+            self._stop_replay_playback()
+        else:
+            if self.window.replay_slider.value() >= self.window.replay_slider.maximum():
+                self.window.replay_slider.setValue(0)
+            self.window.btn_play_replay.setText("⏸ Jeda")
+            self.replay_timer.start(83)  # ~12 FPS playback (0.1x dari 120 FPS)
+
+    def _advance_replay_frame(self):
+        val = self.window.replay_slider.value()
+        if val < self.window.replay_slider.maximum():
+            self.window.replay_slider.setValue(val + 1)
+        else:
+            self._stop_replay_playback()
+
     def _step_prev_replay(self):
         val = self.window.replay_slider.value()
         if val > 0:
@@ -403,6 +435,7 @@ class GalileoControllerApp:
             self.window.replay_slider.setValue(val + 1)
 
     def _resume_live_feed(self):
+        self._stop_replay_playback()
         self._wake_camera_and_reset_timer("Live Feed")
         self.is_inspecting_replay = False
         self.window.replay_lbl.setText("Live Feed Aktif")

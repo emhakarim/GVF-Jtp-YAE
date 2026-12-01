@@ -514,6 +514,9 @@ class DashboardWindow(QMainWindow):
         sm_box.addWidget(self.replay_slider)
 
         sm_nav = QHBoxLayout()
+        self.btn_play_replay = QPushButton("▶ Putar (0.1x)")
+        self.btn_play_replay.setEnabled(False)
+        self.btn_play_replay.setStyleSheet("background-color: #e0f2fe; color: #0369a1; font-weight: 700; border: 1px solid #7dd3fc; padding: 4px 10px; border-radius: 5px; font-size: 11px;")
         self.btn_step_prev = QPushButton("◀ -10 ms")
         self.btn_step_prev.setEnabled(False)
         self.btn_step_next = QPushButton("+10 ms ▶")
@@ -522,6 +525,7 @@ class DashboardWindow(QMainWindow):
         self.lbl_frame_time.setStyleSheet("font-size: 11px; font-family: monospace; color: #0284c7; font-weight: 700;")
         self.btn_live_feed = QPushButton("🔴 Live Camera")
         self.btn_live_feed.setStyleSheet("background-color: #fee2e2; color: #b91c1c; font-weight: 700; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 5px; font-size: 11px;")
+        sm_nav.addWidget(self.btn_play_replay)
         sm_nav.addWidget(self.btn_step_prev)
         sm_nav.addWidget(self.lbl_frame_time)
         sm_nav.addWidget(self.btn_step_next)
