@@ -25,8 +25,8 @@ class GalileoControllerApp:
         self.app = QApplication(sys.argv)
         self.window = DashboardWindow()
         
-        # Inisialisasi Modul Inti
-        self.physics = PhysicsEngine(height_meters=2.0, delta_h_meters=0.002)
+        # Inisialisasi Modul Inti (h = 1.85 m terukur ke sensor, kompensasi lag pintu servo = 88 ms)
+        self.physics = PhysicsEngine(height_meters=1.85, delta_h_meters=0.005, release_delay_sec=0.088)
         self.detector = SceneDetector(buffer_size=150)
         self.comm = CommManager()
         self.camera = CameraWorker(camera_index=0, target_fps=120, width=640, height=480, detector=self.detector, start_sleeping=True)
@@ -349,22 +349,23 @@ class GalileoControllerApp:
 
         t_arrival = event_data["timestamp"]
         t_start = event_data["t_armed"]
-        dt = t_arrival - t_start
+        dt_raw = t_arrival - t_start
+        dt_fall = self.physics.effective_fall_time(dt_raw)
 
         # Perhitungan nilai g dan ketidakpastian fisis (resolusi 120 FPS = 8.33 ms)
-        g_val, g_err = self.physics.calculate_gravity_from_time(dt, delta_t_err=0.0083)
+        g_val, g_err = self.physics.calculate_gravity_from_time(dt_raw, delta_t_err=0.0083)
         v_final = self.physics.theoretical_impact_velocity(g_val)
         deviation = ((g_val - self.physics.G_STANDARD) / self.physics.G_STANDARD) * 100.0
 
         # Update Telemetri UI (Nilai Highlighted Dominan)
         self.window.val_g.setText(f"{g_val:.3f}")
         self.window.val_g_err.setText(f"Toleransi Galat: ± {g_err:.2f} m/s²")
-        self.window.val_dt.setText(f"{dt * 1000.0:.1f}")
+        self.window.val_dt.setText(f"{dt_fall * 1000.0:.1f}")
         self.window.val_v.setText(f"{v_final:.2f} m/s")
         self.window.val_dev.setText(f"{deviation:+.2f} %")
 
         self.window.append_log(
-            f"[RESULT] Deteksi Sukses: dt={dt*1000.0:.1f} ms | g={g_val:.3f} m/s² (dev: {deviation:+.2f}%)"
+            f"[RESULT] Deteksi Sukses: dt_fall={dt_fall*1000.0:.1f} ms (raw {dt_raw*1000.0:.1f} ms, lag -{self.physics.release_delay*1000.0:.0f} ms) | g={g_val:.3f} m/s² (dev: {deviation:+.2f}%)"
         )
         self.camera_idle_timer.start(self.CAMERA_IDLE_TIMEOUT_MS)
 

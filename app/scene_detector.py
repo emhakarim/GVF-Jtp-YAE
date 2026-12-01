@@ -44,7 +44,7 @@ class SceneDetector(QObject):
         
         # Tracking data event saat drop
         self.armed_timestamp = 0.0
-        self.dead_time_sec = 0.350  # Physical blanking window 350 ms (jatuh vakum 2m ~638.5 ms)
+        self.dead_time_sec = 0.350  # Physical blanking window 350 ms (jatuh vakum 1.85m ~614.2 ms)
         self.drop_target_mode = "BOTH"  # FEATHER, BALL, BOTH
         self.recorded_events = []
         self.post_event_counter = 0

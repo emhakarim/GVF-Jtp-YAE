@@ -701,7 +701,7 @@ class DashboardWindow(QMainWindow):
         tele_layout.setContentsMargins(12, 10, 12, 10)
         tele_layout.setSpacing(8)
 
-        l_tele_title = QLabel("TELEMETRI KINEMATIKA & GRAVITASI (h = 2.000 m)")
+        l_tele_title = QLabel("TELEMETRI KINEMATIKA & GRAVITASI (h = 1.850 m)")
         l_tele_title.setStyleSheet("font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 0.5px;")
         tele_layout.addWidget(l_tele_title)
 
@@ -752,7 +752,7 @@ class DashboardWindow(QMainWindow):
         ct_row.addStretch()
         ct_l.addLayout(ct_row)
 
-        self.lbl_dt_theo = QLabel("Nilai Teoritis Vakum: 638.5 ms")
+        self.lbl_dt_theo = QLabel("Nilai Teoritis Vakum: 614.2 ms")
         self.lbl_dt_theo.setStyleSheet("font-size: 11px; font-weight: 700; color: #ea580c; font-family: monospace;")
         ct_l.addWidget(self.lbl_dt_theo)
         tele_layout.addWidget(ct)

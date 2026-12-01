@@ -38,7 +38,7 @@ if os.path.exists(assets_dir):
     app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
 
 # Inisialisasi Modul
-physics = PhysicsEngine(height_meters=2.0, delta_h_meters=0.002)
+physics = PhysicsEngine(height_meters=1.85, delta_h_meters=0.005, release_delay_sec=0.088)
 detector = SceneDetector(buffer_size=150)
 comm = CommManager()
 camera = CameraWorker(camera_index=0, target_fps=120, width=640, height=480, detector=detector)
@@ -96,7 +96,7 @@ def on_arrival(event_data: dict):
 
     payload = {
         "type": "ARRIVAL_EVENT",
-        "dt_ms": round(dt * 1000.0, 2),
+        "dt_ms": round(physics.effective_fall_time(dt) * 1000.0, 2),
         "g": round(g_val, 3),
         "g_err": round(g_err, 2),
         "v_impact": round(v_final, 2),
