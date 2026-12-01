@@ -8,10 +8,10 @@ import math
 from typing import Dict, Tuple
 
 class PhysicsEngine:
-    G_STANDARD = 9.80665  # Percepatan gravitasi standar (m/s^2)
+    G_STANDARD = 9.780    # Percepatan gravitasi lokal Jatim Park 1, Kota Batu (lat -7.88°, elev ~875 m dpl)
     RHO_AIR_STP = 1.225   # Massa jenis udara pada 20°C, 1 atm (kg/m^3)
 
-    def __init__(self, height_meters: float = 1.85, delta_h_meters: float = 0.005, release_delay_sec: float = 0.088):
+    def __init__(self, height_meters: float = 1.85, delta_h_meters: float = 0.005, release_delay_sec: float = 0.087):
         self.height = height_meters
         self.delta_h = delta_h_meters
         self.release_delay = release_delay_sec

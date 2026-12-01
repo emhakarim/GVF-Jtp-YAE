@@ -752,7 +752,7 @@ class DashboardWindow(QMainWindow):
         ct_row.addStretch()
         ct_l.addLayout(ct_row)
 
-        self.lbl_dt_theo = QLabel("Nilai Teoritis Vakum: 614.2 ms")
+        self.lbl_dt_theo = QLabel("Nilai Teoritis Vakum: 615.1 ms")
         self.lbl_dt_theo.setStyleSheet("font-size: 11px; font-weight: 700; color: #ea580c; font-family: monospace;")
         ct_l.addWidget(self.lbl_dt_theo)
         tele_layout.addWidget(ct)
@@ -777,7 +777,7 @@ class DashboardWindow(QMainWindow):
         cdev.setObjectName("cardDev")
         cdev_l = QVBoxLayout(cdev)
         cdev_l.setContentsMargins(10, 6, 10, 6)
-        l_cd_t = QLabel("DEVIASI thd 9.807")
+        l_cd_t = QLabel("DEVIASI thd 9.780 (Batu)")
         l_cd_t.setStyleSheet("font-size: 10px; font-weight: 700; color: #475569;")
         self.val_dev = QLabel("0.00 %")
         self.val_dev.setStyleSheet("font-family: monospace; font-size: 17px; font-weight: 900; color: #334155;")

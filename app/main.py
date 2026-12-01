@@ -25,8 +25,8 @@ class GalileoControllerApp:
         self.app = QApplication(sys.argv)
         self.window = DashboardWindow()
         
-        # Inisialisasi Modul Inti (h = 1.85 m terukur ke sensor, kompensasi lag pintu servo = 88 ms)
-        self.physics = PhysicsEngine(height_meters=1.85, delta_h_meters=0.005, release_delay_sec=0.088)
+        # Inisialisasi Modul Inti (h = 1.85 m terukur ke sensor, kompensasi lag pintu servo = 87 ms, g_lokal Batu = 9.780 m/s²)
+        self.physics = PhysicsEngine(height_meters=1.85, delta_h_meters=0.005, release_delay_sec=0.087)
         self.detector = SceneDetector(buffer_size=150)
         self.comm = CommManager()
         self.camera = CameraWorker(camera_index=0, target_fps=120, width=640, height=480, detector=self.detector, start_sleeping=True)

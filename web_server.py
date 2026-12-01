@@ -38,7 +38,7 @@ if os.path.exists(assets_dir):
     app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
 
 # Inisialisasi Modul
-physics = PhysicsEngine(height_meters=1.85, delta_h_meters=0.005, release_delay_sec=0.088)
+physics = PhysicsEngine(height_meters=1.85, delta_h_meters=0.005, release_delay_sec=0.087)
 detector = SceneDetector(buffer_size=150)
 comm = CommManager()
 camera = CameraWorker(camera_index=0, target_fps=120, width=640, height=480, detector=detector)
